@@ -15,10 +15,7 @@
   isolation: isolate;
 }
 .tea-front::before {
-  background:
-    linear-gradient(105deg, #18040fcb 5%, #16071148 74%),
-    linear-gradient(0deg, var(--bg) 0%, #160710a8 31%, transparent 75%),
-    var(--tea-image) 28% center / cover no-repeat;
+  background: radial-gradient(ellipse at 38% 5%, #470a1a, var(--bg) 70%);
 }
 .tea-front .site-nav {
   border-color: var(--border);
@@ -46,70 +43,196 @@
 .tea-front .profile-card:hover { border-color: #f9c38599; box-shadow: var(--glow); }
 .tea-front :focus-visible { outline: 2px solid #ffdfa8; outline-offset: 4px; }
 
-/* 寬螢幕將主要操作放在星空一側，金色拱門留在畫面右方。 */
-.tea-home {
-  display: flex;
-  flex-direction: column;
-  min-height: 100svh;
-  background: var(--wine);
+@font-face {
+  font-family: "Rose TC";
+  src: url("../fonts/rose-tc.woff") format("woff");
+  font-display: swap;
+  font-weight: 700;
 }
-.tea-home::before,
-.tea-front #age-gate {
-  background:
-    linear-gradient(90deg, #3204154d 0%, #28020e26 37%, transparent 55%),
-    linear-gradient(0deg, #18010cb5, transparent 20%),
-    var(--tea-image) 27% 44% / cover no-repeat, var(--wine);
-}
-.tea-home .site-nav {
-  background: linear-gradient(#2404117a, transparent);
-  border: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-.tea-home .site-nav .container { width: 90%; }
-.tea-home .site-footer {
-  padding: 1rem 0;
-  color: #f1d4be;
-  text-shadow: 0 1px 5px #240013;
-  border: none;
-}
-.home-simple,
-.tea-front #age-gate {
-  display: grid;
-  grid-template-columns: minmax(0, 50%) 1fr;
-  align-items: center;
-  justify-items: center;
-  padding: 1.5rem 0;
+
+/* 以原圖 1280 × 583 的比例定位，文字隨海報寬度縮放。 */
+.rose-poster {
+  flex: none;
+  position: relative;
+  container-type: inline-size;
+  width: min(100%, 1680px);
+  margin: 0 auto;
+  aspect-ratio: 1280 / 583;
+  background: var(--tea-image) center / 100% 100% no-repeat, var(--wine);
+  font: 700 1rem/1 "Rose TC", var(--serif);
+  color: #ffdfa6;
+  white-space: nowrap;
   text-align: center;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+  box-shadow: 0 10px 44px #12030e40;
 }
-.home-simple { flex: 1; }
-.home-simple > div { width: min(80%, 34rem); text-shadow: 0 2px 10px #3a0215; }
+.rose-poster::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(transparent 91%, #19040f90);
+}
+.poster-heading {
+  position: absolute;
+  top: 29%;
+  left: 3%;
+  width: 38.5%;
+  font-size: 7.13cqw;
+  filter: drop-shadow(0 .025em .05em #500817bf);
+}
+.poster-scroll, .poster-tail {
+  display: block;
+  margin: 0 auto;
+  width: 57%;
+}
+.poster-scroll { margin-bottom: .03em; }
+.poster-title {
+  line-height: 1.04;
+  transform: scaleY(1.17);
+  background: linear-gradient(#fff8dc 47%, #ffcf86);
+  color: transparent;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-stroke: .009em #fff2c982;
+  filter: drop-shadow(0 0 .045em #ffab5a88);
+}
+.poster-tail { width: 90%; margin-top: .07em; }
+.poster-sub {
+  position: relative;
+  width: 66%;
+  line-height: 1.72;
+  font-size: .343em;
+  color: #fff3d8;
+  margin: .12em auto 0;
+  border-block: 1px solid #ffd5999e;
+}
+.poster-sub::before, .poster-sub::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: .36em;
+  height: .36em;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: #601526;
+  border: 1px solid #ffdd9f;
+  box-shadow: -0.17em .17em 0 -.09em #ffdd9f, .17em -.17em 0 -.09em #ffdd9f;
+}
+.poster-sub::after { top: 100%; }
+.poster-side {
+  position: absolute;
+  z-index: 1;
+  top: 13.9%;
+  right: 4.9%;
+  width: 18.6%;
+  aspect-ratio: 238 / 348;
+  font-size: 2.17cqw;
+}
+.poster-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: #f3c58a;
+}
+.poster-list {
+  position: absolute;
+  inset: 10.5% 10.5% 2.8%;
+  display: grid;
+  grid-template-rows: repeat(5, 1fr);
+  color: #fff1d8;
+  text-shadow: 0 .05em .15em #290316;
+}
+.poster-list > div {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 4.8em 1fr;
+  place-items: center;
+}
+.poster-list > div + div::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #fed7a887 25% 75%, transparent);
+}
+.poster-list svg {
+  width: .95em;
+  height: 1.12em;
+  color: #ffdfa6;
+  filter: drop-shadow(0 .07em .06em #580c19);
+}
+.poster-list svg:first-child { width: .72em; }
+.poster-list .poster-star:first-child { width: 1.2em; transform: translateX(.45em); }
+.poster-list > div:first-child { grid-template-columns: 1fr 4.5em 1fr; }
+.poster-list > div:first-child svg:last-child { color: #fff2d7; }
+.poster-label {
+  position: absolute;
+  top: 107.5%;
+  left: 13%;
+  width: 74%;
+  padding: .32em 0 .38em;
+  border: 1px solid #ffdfad;
+  border-radius: 100px;
+  background: linear-gradient(150deg, #fff1d9, #ffcca3 47%, #db6668 98%);
+  box-shadow: inset 0 0 0 .08em #b14a466b, inset 0 0 0 .12em #fff4cfaa, 0 .12em .22em #37031482;
+  color: #671e19;
+  font-size: .82em;
+  letter-spacing: .03em;
+}
+
+.tea-home { display: flex; flex-direction: column; min-height: 100svh; }
+.tea-home .site-nav {
+  position: static;
+  height: 56px;
+  background: #210814;
+  flex: none;
+}
+.tea-home .site-nav .container { justify-content: center; }
+.tea-home .brand-mark { width: 30px; height: 30px; border-radius: 9px; }
+.tea-home .brand-text { font-size: 1rem; }
+.tea-home > .rose-poster { max-width: max(960px, (100svh - 242px) * 2.196); }
+.tea-front:not(.tea-home) > .rose-poster { max-width: 840px; }
+.home-simple {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  width: min(94%, 1024px);
+  margin: 0 auto;
+  text-align: center;
+  padding-block: .9rem .45rem;
+}
+.home-simple > div {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 42% 1fr;
+  align-items: center;
+  gap: .5rem 3%;
+}
 .home-simple h1 {
-  font: 700 clamp(2.6rem, 5.45vw, 5.2rem)/1.22 var(--serif);
-  color: #ffe4ac;
+  color: #ffe3aa;
+  font: 700 clamp(1.9rem, 3.3vw, 2.55rem)/1.15 "Rose TC", var(--serif);
   letter-spacing: .035em;
-  text-shadow: 0 0 24px #fa874458, 0 3px 10px #450413;
+  text-shadow: 0 0 16px #fa87443d;
 }
 .home-simple h1 em {
-  display: inline-block;
-  vertical-align: middle;
-  font-size: .4em;
+  color: #fff0da;
+  font-size: .52em;
   font-style: normal;
-  color: #fff4db;
   letter-spacing: .1em;
 }
 .home-simple .lead {
+  grid-column: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: .9rem;
-  font-size: 1.02rem;
-  letter-spacing: .14em;
-  margin: .45rem 0 2rem;
-  color: #ffd6b8;
+  color: #ffcfab;
+  font-size: .9rem;
+  letter-spacing: .12em;
 }
-.home-simple .lead::before,
-.home-simple .lead::after {
+.home-simple .lead::before, .home-simple .lead::after {
   content: "";
   width: 15%;
   height: 1px;
@@ -118,35 +241,49 @@
 .home-simple .lead::after { transform: scaleX(-1); }
 .region-grid {
   display: grid;
+  gap: clamp(.55rem, 1.3vw, 1.3rem);
+  grid-column: 2;
+  grid-row: 1 / 3;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(.55rem, 1.35vw, 1.35rem);
-  margin-inline: auto;
-  max-width: 28rem;
 }
 .region-card .btn {
   width: 100%;
   min-height: 46px;
   padding: .6rem .2rem;
-  font-size: 1.09rem;
+  font-size: 1.05rem;
   letter-spacing: .08em;
-  text-shadow: none;
 }
 .region-cities {
-  list-style: none;
-  margin-top: .75rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 .55em;
+  max-width: 6em;
+  margin: .6rem auto 0;
   color: #fff2e7;
-  font-size: .94rem;
-  line-height: 1.7;
-  text-shadow: 0 1px 5px #200008, 0 0 12px #250112;
+  list-style: none;
+  font-size: .9rem;
+  line-height: 1.65;
 }
+.tea-home .site-footer { padding: .75rem 0; color: #f1d4be; border: none; font-size: .76rem; }
 
+/* 確認視窗和地區入口都在海報下方。 */
 .tea-front #age-gate {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: clamp(12px, 2.4svh, 28px);
   overflow: auto;
   overscroll-behavior: contain;
+  padding: 0 0 1rem;
   backdrop-filter: none;
+  background: radial-gradient(ellipse at 40% 28%, #4f0c20, #15040e 80%);
 }
+#age-gate .rose-poster { max-width: max(630px, (100svh - 224px) * 2.196); }
 .tea-front .age-gate-card {
-  width: min(82%, 410px);
+  flex: none;
+  width: min(calc(100% - 2rem), 940px);
+  padding: 1.35rem 1.8rem;
   background: linear-gradient(145deg, #4d0c20e8, #1a0815ee);
   color: #fff1dd;
   border: 1px solid #eab47fbc;
@@ -154,74 +291,79 @@
   box-shadow: 0 18px 65px #13000870, inset 0 0 0 5px #340817, inset 0 0 0 6px #f5c48e36;
 }
 .tea-front .age-gate-card .badge {
+  margin: 0;
   color: var(--gold);
   border-color: #f9c38580;
   font-size: .95rem;
   font-weight: 700;
 }
-.tea-front .age-gate-card h2 { font: bold 1.7rem/1.5 var(--serif); letter-spacing: .06em; }
+.tea-front .age-gate-card h2 { font: bold 1.5rem/1.45 var(--serif); letter-spacing: .06em; margin: 0; }
+.tea-front .age-gate-card p { text-wrap: balance; }
 .tea-front .age-gate-card .age-denied { color: #ffbeba !important; }
 .tea-front .age-gate-card .btn-primary:disabled { opacity: .55; cursor: not-allowed; }
-
-/* 直式螢幕以門為中心裁切，文字和按鈕接在花徑下方。 */
-@media (max-width: 800px), (max-aspect-ratio: 6/5) {
-  .tea-front { --nav-h: 58px; }
-  .tea-front::before {
-    background:
-      linear-gradient(90deg, #18040fde 3%, #1607114d 87%),
-      linear-gradient(0deg, var(--bg) 34%, transparent 88%),
-      var(--tea-image) 42% top / auto 68svh no-repeat;
+@media (min-width: 761px) and (orientation: landscape), (min-width: 961px) {
+  .tea-front .age-gate-card {
+    display: grid;
+    grid-template-columns: auto 1fr minmax(240px, 30%);
+    align-items: center;
+    gap: .55rem 1rem;
+    text-align: left;
   }
-  .tea-home { position: relative; }
-  .tea-home::before,
-  .tea-front #age-gate {
+  .tea-front .age-gate-card p { grid-column: 1 / 3; margin: 0 1.5rem 0 0; }
+  .age-gate-actions { grid-column: 3; grid-row: 1 / 3; }
+  .tea-front .age-gate-card .age-denied { grid-column: 1 / -1; }
+}
+@media (max-width: 760px), (min-width: 761px) and (max-width: 960px) and (orientation: portrait) {
+  .tea-front { --nav-h: 58px; }
+  .tea-home .site-nav { height: 48px; }
+  .home-simple { width: min(92%, 440px); padding-block: 1.2rem .5rem; }
+  .home-simple > div { display: block; }
+  .home-simple h1 { font-size: clamp(1.85rem, 9.5vw, 2.5rem); }
+  .home-simple .lead { margin: .5rem 0 1.2rem; }
+  .region-cities { font-size: .86rem; }
+  .tea-front .age-gate-card { max-width: 450px; padding: 1.25rem 1.2rem; }
+  .tea-front .age-gate-card h2 { display: inline; margin-left: .5rem; font-size: 1.35rem; vertical-align: middle; }
+  .tea-front .age-gate-card .badge { vertical-align: middle; }
+  .tea-front .age-gate-card p { margin: .6rem 0 1rem; }
+}
+
+@media (min-width: 661px) and (max-width: 960px) and (orientation: portrait) {
+  .home-simple { width: min(92%, 570px); }
+  .home-simple h1 { font-size: 3.25rem; }
+  .home-simple .lead { margin: .8rem auto 2rem; }
+  .tea-front .age-gate-card { padding-block: 1.9rem; }
+}
+/* 手機把標題置頂，拱門和完整文字框並排。 */
+@media (max-width: 660px) and (orientation: portrait) {
+  .rose-poster {
+    aspect-ratio: 100 / 107;
     background:
-      linear-gradient(0deg, #14050e, var(--wine) calc(100% - var(--art-height)), transparent calc(100% - var(--art-height) + 5rem)),
-      var(--tea-image) 59% top / auto var(--art-height) no-repeat,
+      linear-gradient(135deg, #63041a75, transparent 46%),
+      var(--tea-image) 97% top / 440% auto no-repeat,
       var(--wine);
   }
-  .tea-home::before {
-    --art-height: max(48vw, 49svh - 22px);
+  .rose-poster::before {
+    content: "";
     position: absolute;
-    top: 22px;
-    mask-image: linear-gradient(transparent, #000 25px);
-    -webkit-mask-image: linear-gradient(transparent, #000 25px);
+    inset: 0;
+    background: var(--tea-image) 94% bottom / 177% auto no-repeat;
+    -webkit-mask-image: linear-gradient(transparent 25%, black 33%);
+    mask-image: linear-gradient(transparent 25%, black 33%);
   }
-  .tea-home .site-nav { position: static; text-shadow: 0 2px 5px #210312; }
-  .tea-home .site-nav .container { justify-content: center; }
-  .tea-home .brand-mark { width: 29px; height: 29px; border-radius: 9px; }
-  .tea-home .brand-text { font-size: 1rem; }
-  .home-simple,
-  .tea-front #age-gate {
-    grid-template-columns: minmax(0, 1fr);
-    align-content: center;
-    padding-inline: 1.1rem;
-  }
-  .home-simple { padding-block: calc(max(48vw, 49svh) - var(--nav-h) - 1.4rem) .5rem; }
-  .home-simple > div { width: min(100%, 440px); }
-  .home-simple h1 { font-size: clamp(1.9rem, 9.7vw, 3.4rem); }
-  .home-simple h1 em { font-size: .49em; }
-  .home-simple .lead { font-size: .9rem; margin: .4rem 0 1.2rem; }
-  .region-cities { font-size: .86rem; line-height: 1.55; margin-top: .5rem; }
-  .region-card .btn { font-size: 1rem; }
-  .tea-home .site-footer { padding: .75rem 0; font-size: .76rem; }
-  .tea-front #age-gate {
-    --art-height: max(48vw, 55svh);
-    padding-block: min(47svh, max(1rem, 100svh - 22rem)) 1rem;
-  }
-  .tea-front .age-gate-card { width: min(100%, 410px); padding: 1.4rem 1.2rem; }
-  .tea-front .age-gate-card .badge { margin-bottom: .5rem; }
-  .tea-front .age-gate-card p { margin-bottom: 1rem; }
+  .poster-heading { width: 87%; top: 1.7%; left: 6.5%; font-size: 11.7cqw; }
+  .poster-scroll { width: 34%; margin-bottom: .08em; }
+  .poster-tail { width: 54%; }
+  .poster-sub { width: 63%; line-height: 1.6; font-size: .395em; }
+  .poster-side { width: 38%; right: 3%; top: 34%; font-size: 4.45cqw; }
+  #age-gate .rose-poster { max-width: max(295px, (100svh - 302px) / 1.07); }
 }
-@media (max-height: 530px) {
-  .tea-front #age-gate {
-    grid-template-columns: 1fr;
-    padding: .75rem;
-    align-content: safe center;
-    background: linear-gradient(#18030a50, #18030a80), var(--tea-image) center / cover;
-  }
-  .tea-front .age-gate-card { width: min(100%, 430px); padding: 1rem; }
-  .tea-front .age-gate-card .badge { margin-bottom: .25rem; }
-  .tea-front .age-gate-card h2 { margin-bottom: .3rem; font-size: 1.4rem; }
-  .tea-front .age-gate-card p { margin-bottom: .65rem; }
+@media (max-height: 560px) and (orientation: landscape) {
+  .tea-front #age-gate { justify-content: flex-start; gap: .5rem; }
+  #age-gate .rose-poster { max-width: max(350px, (100svh - 174px) * 2.196); }
+  .tea-front .age-gate-card { width: 94%; max-width: 840px; padding: .85rem 1rem; }
+  .tea-front .age-gate-card p { font-size: .88rem; margin: .45rem 0; }
+  .tea-front .age-gate-actions { flex-direction: row; }
+  .tea-front .age-gate-actions .btn { padding: .55rem .75rem; }
+  .tea-front .age-gate-card { display: block; text-align: center; }
+  .tea-front .age-gate-card h2 { display: inline; margin-left: .5rem; font-size: 1.25rem; vertical-align: middle; }
 }

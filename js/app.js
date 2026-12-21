@@ -172,6 +172,9 @@
         <p class="age-denied" hidden style="margin-top:1rem;margin-bottom:0;color:var(--danger)">抱歉，本站僅開放給 18 歲以上使用者。</p>
       </div>`;
 
+    // 年齡確認和前台共用同一幅背景文字，避免被對話框蓋住。
+    const poster = document.querySelector(".rose-poster");
+    if (poster) gate.prepend(poster);
     document.body.appendChild(gate);
 
     gate.querySelector('[data-age="yes"]').addEventListener("click", () => {
@@ -179,6 +182,7 @@
         localStorage.setItem(AGE_KEY, "1");
       } catch (_) {}
       document.body.classList.remove("age-gate-locked");
+      if (poster) document.querySelector(".site-nav").after(poster);
       gate.remove();
     });
 
