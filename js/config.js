@@ -1,6 +1,2 @@
-// 小姐姐外送茶採用本機儲存。此檔案會隨靜態網站公開，請勿填入私密金鑰。
-window.XINXIAN_CLOUD = {
-  enabled: false,
-  supabaseUrl: "",
-  supabaseAnonKey: ""
-};
+// 前台只讀取已公開的會員。完整編輯連結由網站擁有者另行分享。
+window.XJJ_ORIGIN = 'https://xjj-catalog.robedglobe6.chatgpt.site';

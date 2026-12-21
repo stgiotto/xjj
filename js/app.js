@@ -99,36 +99,6 @@
     }
   }
 
-  /** 右下角的「雲端連線狀態」小標籤；點一下會重新檢查連線 */
-  function mountCloudStatus() {
-    const store = global.XinXianStore;
-    // 只在後台管理頁顯示；前台不顯示此標籤
-    if (!document.getElementById("migrate-modal")) return;
-    if (!store || !store.getCloudStatus || document.getElementById("cloud-status")) return;
-    const el = document.createElement("button");
-    el.type = "button";
-    el.id = "cloud-status";
-    el.className = "cloud-status";
-    document.body.appendChild(el);
-    function paint(st) {
-      const map = {
-        local: ["本機模式（未啟用雲端）", "local"],
-        pending: ["雲端：連線中…", "pending"],
-        ok: ["雲端：已連線", "ok"],
-        error: ["雲端：連線失敗（點此重試）", "error"]
-      };
-      const m = map[st.state] || map.pending;
-      el.className = "cloud-status cloud-" + m[1];
-      el.textContent = m[0];
-      el.title = st.message ? "原因：" + st.message : "點一下重新檢查雲端連線";
-    }
-    paint(store.getCloudStatus());
-    global.addEventListener("xinxian-cloud-status", (e) => paint(e.detail));
-    el.addEventListener("click", () => {
-      store.pingCloud().catch(() => {});
-    });
-  }
-
   function initNav() {
     const toggle = document.querySelector(".nav-toggle");
     const links = document.querySelector(".nav-links");
@@ -223,7 +193,7 @@
     mountAgeGate();
     initNav();
     bindModalClosers();
-    mountCloudStatus();
+
   }
 
   if (document.readyState === "loading") {
@@ -243,7 +213,7 @@
     chipsHtml,
     reviewsHtml,
     showLoadError,
-    mountCloudStatus,
+
     openModal,
     closeModal,
     isAgeVerified,

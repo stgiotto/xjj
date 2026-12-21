@@ -2,37 +2,31 @@ document.addEventListener("DOMContentLoaded", () => {
   const grid = document.getElementById("profile-grid");
   const countEl = document.getElementById("result-count");
   const detailBody = document.getElementById("detail-body");
+  const detailModal = document.getElementById("detail-modal");
   const pageTitle = document.querySelector(".page-header h1");
   const sortTabs = document.getElementById("sort-tabs");
   const searchInput = document.getElementById("member-search");
 
   const regions = window.XINXIAN_REGIONS || {};
   const params = new URLSearchParams(location.search);
-  const region = params.get("region") || "";
+  const requestedRegion = params.get("region");
+  const region = Object.prototype.hasOwnProperty.call(regions, requestedRegion) ? requestedRegion : "";
   let sortMode = params.get("sort") || "newest";
   let searchQuery = (params.get("q") || "").trim();
   if (searchInput && searchQuery) searchInput.value = searchQuery;
 
   const PAGE_SIZE = 9;
-  let page = Math.max(1, Number(params.get("page")) || 1);
+  let page = Math.max(1, Math.trunc(Number(params.get("page"))) || 1);
   const pagerEl = document.getElementById("pager");
 
   const pageBlurb = document.getElementById("region-blurb");
 
-  /** 快取啟用中會員，避免每次 render 都打雲端 */
+  // 重新讀取期間保留目前列表，並忽略較早送出、較晚回來的請求。
   let activeCache = null;
-  let memberCache = {};
-
-  async function loadActive() {
-    activeCache = await XinXianStore.getActiveMembers();
-    memberCache = Object.fromEntries(activeCache.map((m) => [m.id, m]));
-    return activeCache;
-  }
-
-  async function ensureActive() {
-    if (!activeCache) await loadActive();
-    return activeCache;
-  }
+  let catalogRequest = 0;
+  let retryTimer;
+  let detailRequest = 0;
+  let shownDetail = null;
 
   function updateRegionNav() {
     document.querySelectorAll(".region-nav a").forEach((a) => {
@@ -77,7 +71,7 @@ document.addEventListener("DOMContentLoaded", () => {
       m.bio,
       m.gender,
       String(m.age || ""),
-      ...(m.interests || [])
+      ...(Array.isArray(m.interests) ? m.interests : [])
     ]
       .join(" ")
       .toLowerCase();
@@ -128,12 +122,12 @@ document.addEventListener("DOMContentLoaded", () => {
       <button type="button" class="btn btn-ghost btn-sm" data-page="next" ${page >= totalPages ? "disabled" : ""}>下一頁</button>`;
   }
 
-  async function renderInner() {
+  function render() {
     updateHeading();
     updateRegionNav();
     setActiveSortBtn();
-    const active = await ensureActive();
-    const list = sortedList(active);
+    if (!activeCache) return;
+    const list = sortedList(activeCache);
     const total = list.length;
     const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE) || 1);
     if (page > totalPages) page = totalPages;
@@ -166,9 +160,9 @@ document.addEventListener("DOMContentLoaded", () => {
         ${cover}
         <div class="card-body">
           <h3>${XinXianUI.escapeHtml(m.name)}</h3>
-          <div class="meta">${m.age} 歲 · ${XinXianUI.escapeHtml(m.city)}</div>
+          <div class="meta">${XinXianUI.escapeHtml(m.age)} 歲 · ${XinXianUI.escapeHtml(m.city)}</div>
           <p class="bio">${XinXianUI.escapeHtml(m.bio)}</p>
-          ${(m.reviews || []).length ? `<div class="meta review-count">評價 ${(m.reviews || []).length} 則</div>` : ""}
+          ${Array.isArray(m.reviews) && m.reviews.length ? `<div class="meta review-count">評價 ${m.reviews.length} 則</div>` : ""}
         </div>
       </article>`;
       })
@@ -176,54 +170,81 @@ document.addEventListener("DOMContentLoaded", () => {
     renderPager(total, totalPages);
   }
 
-  /** 包一層：讀取失敗時顯示原因 + 重試按鈕（雲端模式不會再退回示範資料） */
-  async function render() {
+  async function refreshCatalog() {
+    const request = ++catalogRequest;
+    clearTimeout(retryTimer);
     try {
-      await renderInner();
+      const members = await XinXianStore.getActiveMembers();
+      if (request !== catalogRequest) return;
+      const initial = !activeCache;
+      activeCache = members.filter((m) => m.active !== false);
+      render();
+      if (shownDetail && detailModal.classList.contains("open")) {
+        if (activeCache.some((m) => m.id === shownDetail.id)) loadDetail(shownDetail);
+        else closeDetail();
+      } else if (initial) {
+        maybeSurprisePick();
+      }
     } catch (err) {
+      if (request !== catalogRequest) return;
+      if (activeCache) {
+        console.warn("[browse] 更新列表失敗，稍後重試", err);
+        retryTimer = setTimeout(refreshCatalog, 10000);
+        return;
+      }
       console.error(err);
       countEl.textContent = "";
       if (pagerEl) pagerEl.hidden = true;
-      XinXianUI.showLoadError(grid, err, () => {
-        activeCache = null;
-        memberCache = {};
-        render().then(() => maybeSurprisePick()).catch(() => {});
-      });
+      XinXianUI.showLoadError(grid, err, refreshCatalog);
     }
   }
 
   async function bumpViews(id) {
     try {
       const next = await XinXianStore.bumpViews(id);
-      if (next == null) return;
-      const m = memberCache[id];
-      if (m) memberCache[id] = { ...m, views: next };
-      if (activeCache) {
-        const i = activeCache.findIndex((x) => x.id === id);
-        if (i >= 0) activeCache[i] = { ...activeCache[i], views: next };
-      }
+      if (next == null || !activeCache) return;
+      const i = activeCache.findIndex((x) => x.id === id);
+      if (i < 0 || activeCache[i].views >= next) return;
+      activeCache[i] = { ...activeCache[i], views: next };
+      if (sortMode === "views") render();
     } catch (err) {
       console.error("[browse] 更新瀏覽次數失敗", err);
     }
   }
 
-  async function showDetail(id, opts = {}) {
-    const bumping = bumpViews(id);
+  function closeDetail() {
+    detailRequest++;
+    shownDetail = null;
+    XinXianUI.closeModal("detail-modal");
+    detailBody.replaceChildren();
+  }
+
+  // 只有主動開啟或首次推薦時計次，重新整理與重試不再計次。
+  function showDetail(id, opts = {}) {
+    shownDetail = { id, surprise: !!opts.surprise };
     detailBody.innerHTML = `<p style="padding:2rem;text-align:center;color:var(--text-muted)">載入中…</p>`;
     XinXianUI.openModal("detail-modal");
-    let m;
+    bumpViews(id);
+    loadDetail(shownDetail);
+  }
+
+  async function loadDetail(detail) {
+    const request = ++detailRequest;
+    const stillOpen = () => request === detailRequest && detailModal.classList.contains("open");
     try {
-      // 列表是輕量資料；詳情一律向雲端讀完整的單一會員（含全部照片與評價圖片）
-      m = await XinXianStore.getMemberById(id);
+      const m = await XinXianStore.getMemberById(detail.id);
+      if (!stillOpen()) return;
+      if (!m || m.active === false) return closeDetail();
+      renderDetail(m, detail);
     } catch (err) {
+      if (!stillOpen()) return;
       console.error(err);
-      XinXianUI.showLoadError(detailBody, err, () => showDetail(id, opts), { title: "載入會員資料失敗" });
+      XinXianUI.showLoadError(detailBody, err, () => loadDetail(detail), { title: "載入會員資料失敗" });
       return;
     }
-    if (!m || m.active === false) {
-      XinXianUI.closeModal("detail-modal");
-      return;
-    }
+  }
+
+  function renderDetail(m, opts) {
     const banner = opts.surprise
       ? `<div class="surprise-banner">熱門推薦</div>`
       : "";
@@ -234,44 +255,38 @@ document.addEventListener("DOMContentLoaded", () => {
     const gallery = photos.length > 1
       ? `<div class="detail-gallery">${photos.slice(1).map((src) => `<img src="${XinXianUI.escapeHtml(src)}" alt="" />`).join("")}</div>`
       : "";
+    const reviewScroll = detailBody.querySelector(".review-list")?.scrollTop;
     detailBody.innerHTML = `
       ${banner}
       ${hero}
       <div class="detail-header detail-header-text">
         <div>
           <h2>${XinXianUI.escapeHtml(m.name)}</h2>
-          <div class="meta">${m.age} 歲 · ${XinXianUI.escapeHtml(m.city)}</div>
+          <div class="meta">${XinXianUI.escapeHtml(m.age)} 歲 · ${XinXianUI.escapeHtml(m.city)}</div>
         </div>
       </div>
       ${gallery}
       <p class="detail-bio">${XinXianUI.escapeHtml(m.bio)}</p>
       ${XinXianUI.reviewsHtml(m)}`;
-    if (sortMode === "views") {
-      await bumping;
-      await render();
-    }
+    const reviewList = detailBody.querySelector(".review-list");
+    if (reviewList && reviewScroll) reviewList.scrollTop = reviewScroll;
   }
 
-  async function poolForSurprise() {
-    const list = await ensureActive();
-    let pool = list;
+  function maybeSurprisePick() {
+    if (params.get("pick") !== "1") return;
+    let pool = activeCache;
     if (region && regions[region]) {
       const cities = regions[region].cities || [];
-      pool = list.filter((m) => cities.includes(m.city));
+      pool = pool.filter((m) => cities.includes(m.city));
     }
     const girls = pool.filter((m) => m.gender === "女");
-    return girls.length ? girls : pool;
-  }
-
-  async function maybeSurprisePick() {
-    if (params.get("pick") !== "1") return;
-    const pool = await poolForSurprise();
+    if (girls.length) pool = girls;
     if (!pool.length) return;
     const pick = pool[Math.floor(Math.random() * pool.length)];
     const url = new URL(location.href);
     url.searchParams.delete("pick");
     history.replaceState(null, "", url);
-    await showDetail(pick.id, { surprise: true });
+    showDetail(pick.id, { surprise: true });
   }
 
   grid.addEventListener("click", (e) => {
@@ -301,11 +316,11 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   if (pagerEl) {
-    pagerEl.addEventListener("click", async (e) => {
+    pagerEl.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-page]");
       if (!btn || btn.disabled) return;
-      const active = await ensureActive();
-      const totalPages = Math.max(1, Math.ceil(sortedList(active).length / PAGE_SIZE) || 1);
+      if (!activeCache) return;
+      const totalPages = Math.max(1, Math.ceil(sortedList(activeCache).length / PAGE_SIZE) || 1);
       if (btn.dataset.page === "prev" && page > 1) page -= 1;
       if (btn.dataset.page === "next" && page < totalPages) page += 1;
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -330,12 +345,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  function start() {
-    grid.innerHTML = `<div class="empty-state glass-card" style="grid-column:1/-1;padding:2.5rem">載入中…</div>`;
-    return render().then(() => maybeSurprisePick());
-  }
-  start().catch((err) => {
-    console.error(err);
-    XinXianUI.showLoadError(grid, err, start);
-  });
+  window.addEventListener("xjj-catalog-changed", refreshCatalog);
+  grid.innerHTML = `<div class="empty-state glass-card" style="grid-column:1/-1;padding:2.5rem">載入中…</div>`;
+  refreshCatalog();
 });

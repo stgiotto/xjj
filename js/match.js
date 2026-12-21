@@ -3,27 +3,63 @@ document.addEventListener("DOMContentLoaded", () => {
   const queueInfo = document.getElementById("queue-info");
   const matchPair = document.getElementById("match-pair");
   const matchMsg = document.getElementById("match-msg");
+  const matchModal = document.getElementById("match-modal");
   let queue = [];
   let current = null;
   let animating = false;
+  let queueRequest = 0;
+  let matchId = null;
+  let retryTimer;
 
   const meAvatar = `<div class="avatar avatar-lg" style="${XinXianUI.avatarStyle(265)}">我</div>`;
 
-  async function refreshQueue() {
-    queue = await XinXianStore.getSwipeQueue();
-    current = queue[0] || null;
-    // 佇列是輕量資料（沒有評價圖片）；目前這張卡改讀完整資料，失敗則沿用輕量資料
-    if (current) {
-      try {
-        const full = await XinXianStore.getMemberById(current.id);
-        if (full) {
-          current = full;
-          queue[0] = full;
-        }
-      } catch (err) {
-        console.error("[match] 讀取完整會員資料失敗，改用摘要", err);
-      }
+  function showMatch(member) {
+    matchId = member.id;
+    matchPair.innerHTML = `
+      ${meAvatar}
+      <span class="heart">♡</span>
+      ${XinXianUI.avatarHtml(member, "avatar-lg")}`;
+    matchMsg.textContent = `你與 ${member.name} 互相有好感，可以開始認識對方了。`;
+  }
+
+  async function refreshMatch(request) {
+    if (!matchModal.classList.contains("open") || !matchId) return;
+    try {
+      const member = await XinXianStore.getMemberById(matchId);
+      if (request !== queueRequest || !matchModal.classList.contains("open")) return;
+      if (member && member.active !== false) return showMatch(member);
+      XinXianUI.closeModal("match-modal");
+      matchId = null;
+      matchPair.replaceChildren();
+      matchMsg.textContent = "";
+    } catch (err) {
+      if (request === queueRequest) console.warn("[match] 更新配對資料失敗", err);
     }
+  }
+
+  async function refreshQueue(request, keepId) {
+    const next = (await XinXianStore.getSwipeQueue()).filter((m) => m.active !== false);
+    if (request !== queueRequest) return;
+    // 背景更新時保留正在看的卡片，避免新上架資料改變按鈕所指的對象。
+    const index = next.findIndex((m) => m.id === keepId);
+    if (index > 0) next.unshift(...next.splice(index, 1));
+    while (next.length) {
+      try {
+        const full = await XinXianStore.getMemberById(next[0].id);
+        if (request !== queueRequest) return;
+        if (!full || full.active === false) {
+          next.shift();
+          continue;
+        }
+        next[0] = full;
+      } catch (err) {
+        if (request !== queueRequest) return;
+        console.warn("[match] 讀取完整會員資料失敗，改用摘要", err);
+      }
+      break;
+    }
+    queue = next;
+    current = next[0] || null;
     render();
   }
 
@@ -55,7 +91,7 @@ document.addEventListener("DOMContentLoaded", () => {
     area.innerHTML = `
       <article class="glass-card swipe-card" id="current-card">
         ${XinXianUI.avatarHtml(m, "avatar-xl")}
-        <h2>${XinXianUI.escapeHtml(m.name)}，${m.age}</h2>
+        <h2>${XinXianUI.escapeHtml(m.name)}，${XinXianUI.escapeHtml(m.age)}</h2>
         <div class="meta">${XinXianUI.escapeHtml(m.city)} · ${XinXianUI.escapeHtml(m.gender)}</div>
         <p class="bio">${XinXianUI.escapeHtml(m.bio)}</p>${XinXianUI.reviewsHtml(m)}
               </article>
@@ -69,8 +105,10 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function act(type) {
-    if (!current || animating) return;
+    if (!current || animating || matchModal.classList.contains("open") || document.getElementById("age-gate")) return;
     animating = true;
+    ++queueRequest;
+    clearTimeout(retryTimer);
     const card = document.getElementById("current-card");
     const member = current;
     if (card) card.classList.add(type === "like" ? "fly-right" : "fly-left");
@@ -79,22 +117,20 @@ document.addEventListener("DOMContentLoaded", () => {
       if (type === "like") {
         const matched = XinXianStore.likeMember(member.id);
         if (matched) {
-          matchPair.innerHTML = `
-            ${meAvatar}
-            <span class="heart">♡</span>
-            ${XinXianUI.avatarHtml(member, "avatar-lg")}`;
-          matchMsg.textContent = `你與 ${member.name} 互相有好感，可以開始認識對方了。`;
+          showMatch(member);
           XinXianUI.openModal("match-modal");
         }
       } else {
         XinXianStore.passMember(member.id);
       }
       animating = false;
+      current = null;
       refreshSafe();
     }, 320);
   }
 
   document.getElementById("reset-swipes").addEventListener("click", () => {
+    if (animating || matchModal.classList.contains("open")) return;
     if (confirm("確定要清除喜歡／略過／配對紀錄嗎？")) {
       XinXianStore.resetMatchState();
       refreshSafe();
@@ -106,8 +142,20 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.key === "ArrowRight") act("like");
   });
 
-  function refreshSafe() {
-    return refreshQueue().catch((err) => {
+  function refreshSafe(background = false) {
+    // 動畫完成後一定會重新載入，這段時間收到的通知由該次讀取一併處理。
+    if (animating) return;
+    clearTimeout(retryTimer);
+    const request = ++queueRequest;
+    if (!background) current = null;
+    refreshMatch(request);
+    return refreshQueue(request, current?.id).catch((err) => {
+      if (request !== queueRequest) return;
+      if (background && current) {
+        console.warn("[match] 更新列表失敗，稍後重試", err);
+        retryTimer = setTimeout(() => refreshSafe(true), 10000);
+        return;
+      }
       console.error(err);
       queueInfo.textContent = "";
       XinXianUI.showLoadError(area, err, start);
@@ -118,5 +166,6 @@ document.addEventListener("DOMContentLoaded", () => {
     area.innerHTML = `<div class="glass-card swipe-card"><p class="bio">載入中…</p></div>`;
     return refreshSafe();
   }
+  window.addEventListener("xjj-catalog-changed", () => refreshSafe(true));
   start();
 });
