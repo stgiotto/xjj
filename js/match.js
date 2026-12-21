@@ -11,7 +11,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let matchId = null;
   let retryTimer;
 
-  const meAvatar = `<div class="avatar avatar-lg" style="${XinXianUI.avatarStyle(265)}">我</div>`;
+  const meAvatar = `<div class="avatar avatar-lg local-avatar">我</div>`;
 
   function showMatch(member) {
     matchId = member.id;
@@ -72,10 +72,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!current) {
       area.innerHTML = `
         <div class="glass-card swipe-card">
-          <div class="avatar avatar-xl" style="${XinXianUI.avatarStyle(220)}">✓</div>
+          <div class="avatar avatar-xl end-avatar">✓</div>
           <h2>今天先到這裡</h2>
           <p class="bio">你可以重設配對紀錄，或到瀏覽頁看看更多會員。</p>
-          <div class="swipe-actions" style="justify-content:center">
+          <div class="swipe-actions reset-actions">
             <button type="button" class="btn btn-primary" id="empty-reset">重設並再試</button>
           </div>
         </div>`;

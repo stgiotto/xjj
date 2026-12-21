@@ -2,18 +2,9 @@
  * 小姐姐外送茶 — 共用 UI 工具
  */
 (function (global) {
-  function avatarStyle(hue) {
-    const h = hue ?? 260;
-    return `background: linear-gradient(145deg, hsl(${h} 70% 48%), hsl(${(h + 40) % 360} 75% 35%));`;
-  }
-
   function initials(name) {
     if (!name) return "?";
     return name.trim().slice(0, 1);
-  }
-
-  function defaultAvatarStyle() {
-    return "background: linear-gradient(145deg, #3b82f6, #1d4ed8);";
   }
 
   function memberPhotos(member) {
@@ -24,13 +15,13 @@
   }
 
   function avatarHtml(member, sizeClass = "") {
-    const cls = ("avatar " + sizeClass).trim();
+    const cls = escapeHtml(("avatar " + sizeClass).trim());
     const photos = memberPhotos(member);
     if (photos.length) {
       return `<div class="${cls} avatar-photo"><img src="${escapeHtml(photos[0])}" alt="" /></div>`;
     }
     const name = member?.name || "?";
-    return `<div class="${cls} avatar-nameplate" style="${defaultAvatarStyle()}" title="${escapeHtml(name)}"><span>${escapeHtml(name)}</span></div>`;
+    return `<div class="${cls} avatar-nameplate" title="${escapeHtml(name)}"><span>${escapeHtml(name)}</span></div>`;
   }
 
   function escapeHtml(str) {
@@ -38,7 +29,8 @@
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
   function chipsHtml(interests) {
@@ -87,8 +79,8 @@
       </div>`;
     container.innerHTML =
       o.tag === "tr"
-        ? `<tr><td colspan="${o.colspan || 5}" style="padding:1.5rem">${inner}</td></tr>`
-        : `<div class="empty-state glass-card" style="grid-column:1/-1;padding:1.5rem">${inner}</div>`;
+        ? `<tr><td colspan="${Number.isInteger(o.colspan) ? o.colspan : 5}" class="load-error-cell">${inner}</td></tr>`
+        : `<div class="empty-state glass-card load-error-cell">${inner}</div>`;
     const btn = container.querySelector("[data-retry]");
     if (btn && typeof onRetry === "function") {
       btn.addEventListener("click", () => {
@@ -169,7 +161,7 @@
           <button type="button" class="btn btn-primary" data-age="yes">我已滿 18 歲，進入網站</button>
           <button type="button" class="btn btn-ghost" data-age="no">我未滿 18 歲</button>
         </div>
-        <p class="age-denied" hidden style="margin-top:1rem;margin-bottom:0;color:var(--danger)">抱歉，本站僅開放給 18 歲以上使用者。</p>
+        <p class="age-denied" hidden>抱歉，本站僅開放給 18 歲以上使用者。</p>
       </div>`;
 
     // 年齡確認和前台共用同一幅背景文字，避免被對話框蓋住。
@@ -208,8 +200,6 @@
 
 
   global.XinXianUI = {
-    avatarStyle,
-    defaultAvatarStyle,
     initials,
     memberPhotos,
     avatarHtml,

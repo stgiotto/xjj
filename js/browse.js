@@ -142,7 +142,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const emptyMsg = searchQuery
         ? "找不到符合的結果，試試別的關鍵字。"
         : "這個地區目前沒有會員。";
-      grid.innerHTML = `<div class="empty-state glass-card" style="grid-column:1/-1;padding:2.5rem">${emptyMsg}</div>`;
+      grid.innerHTML = `<div class="empty-state glass-card">${emptyMsg}</div>`;
       renderPager(0, 1);
       return;
     }
@@ -154,7 +154,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const photos = XinXianUI.memberPhotos(m);
         const cover = photos.length
           ? `<div class="card-cover"><img src="${XinXianUI.escapeHtml(photos[0])}" alt="" /></div>`
-          : `<div class="card-cover card-cover-fallback" style="${XinXianUI.defaultAvatarStyle ? XinXianUI.defaultAvatarStyle() : "background:linear-gradient(145deg,#3b82f6,#1d4ed8)"}"><span>${XinXianUI.escapeHtml(m.name)}</span></div>`;
+          : `<div class="card-cover card-cover-fallback"><span>${XinXianUI.escapeHtml(m.name)}</span></div>`;
         return `
       <article class="glass-card profile-card" data-id="${XinXianUI.escapeHtml(m.id)}" tabindex="0" role="button">
         ${cover}
@@ -222,7 +222,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // 只有主動開啟或首次推薦時計次，重新整理與重試不再計次。
   function showDetail(id, opts = {}) {
     shownDetail = { id, surprise: !!opts.surprise };
-    detailBody.innerHTML = `<p style="padding:2rem;text-align:center;color:var(--text-muted)">載入中…</p>`;
+    detailBody.innerHTML = `<p class="detail-loading">載入中…</p>`;
     XinXianUI.openModal("detail-modal");
     bumpViews(id);
     loadDetail(shownDetail);
@@ -346,6 +346,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   window.addEventListener("xjj-catalog-changed", refreshCatalog);
-  grid.innerHTML = `<div class="empty-state glass-card" style="grid-column:1/-1;padding:2.5rem">載入中…</div>`;
+  grid.innerHTML = `<div class="empty-state glass-card">載入中…</div>`;
   refreshCatalog();
 });

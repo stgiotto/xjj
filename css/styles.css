@@ -1426,3 +1426,20 @@ body.admin-page::before {
 
 /* 隱藏目前模式無法使用的控制項。 */
 [hidden] { display: none !important; }
+
+/* 靜態樣式集中於樣式表，避免開放行內樣式。 */
+.old-entry { padding: 4rem 1rem; text-align: center; }
+.old-entry p, #result-count, #queue-info { color: var(--text-muted); }
+#result-count, #queue-info { font-size: .9rem; }
+#result-count { margin-bottom: 1rem; }
+.match-stage .page-header { text-align: center; width: 100%; }
+.match-success .modal-actions, .reset-actions { justify-content: center; }
+.profile-grid .empty-state { grid-column: 1 / -1; padding: 2.5rem; }
+.detail-loading { padding: 2rem; text-align: center; color: var(--text-muted); }
+.empty-state.load-error-cell, td.load-error-cell { grid-column: 1 / -1; padding: 1.5rem; }
+.tea-front .age-gate-card .age-denied { margin: 1rem 0 0; }
+.avatar-nameplate, .profile-card .card-cover-fallback {
+  background: linear-gradient(145deg, #3b82f6, #1d4ed8);
+}
+.local-avatar { background: linear-gradient(145deg, hsl(265 70% 48%), hsl(305 75% 35%)); }
+.end-avatar { background: linear-gradient(145deg, hsl(220 70% 48%), hsl(260 75% 35%)); }

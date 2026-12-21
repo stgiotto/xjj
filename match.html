@@ -2,10 +2,13 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://xjj-catalog.robedglobe6.chatgpt.site/media/; font-src 'self'; connect-src https://xjj-catalog.robedglobe6.chatgpt.site/api/catalog https://xjj-catalog.robedglobe6.chatgpt.site/api/version; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'" />
+  <meta name="referrer" content="no-referrer" />
+  <script src="js/page-context.js?v=wings2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>小姐姐外送茶</title>
-  <link rel="stylesheet" href="css/styles.css?v=shared1" />
-  <link rel="stylesheet" href="css/tea.css?v=poster1" />
+  <link rel="stylesheet" href="css/styles.css?v=wings2" />
+  <link rel="stylesheet" href="css/tea.css?v=wings2" />
 </head>
 <body class="tea-front">
   <nav class="site-nav site-nav-regions">
@@ -21,16 +24,16 @@
       </ul>
     </div>
   </nav>
-  <script src="js/poster.js?v=poster1"></script>
+  <script src="js/poster.js?v=wings2"></script>
 
   <main class="container match-stage">
-    <header class="page-header" style="text-align:center;width:100%">
+    <header class="page-header">
       <h1>滑動配對</h1>
       <p>喜歡就按 ♡，暫時略過按 ✕。配對狀態會保存在本機瀏覽器。</p>
     </header>
 
     <div class="toolbar-row">
-      <span id="queue-info" style="color:var(--text-muted);font-size:0.9rem"></span>
+      <span id="queue-info"></span>
       <button type="button" class="btn btn-ghost btn-sm" id="reset-swipes">重設配對紀錄</button>
       <a class="btn btn-ghost btn-sm" href="browse.html">改瀏覽模式</a>
     </div>
@@ -44,7 +47,7 @@
       <div class="match-pair" id="match-pair"></div>
       <h2>配對成功！</h2>
       <p id="match-msg">你們彼此有好感，可以開始認識對方了。</p>
-      <div class="modal-actions" style="justify-content:center">
+      <div class="modal-actions">
         <button type="button" class="btn btn-primary" data-close-modal="match-modal" id="match-continue">繼續配對</button>
         <a class="btn btn-ghost" href="browse.html">查看檔案</a>
       </div>
@@ -58,11 +61,11 @@
     </div>
   </footer>
 
-  <script src="js/config.js?v=shared1"></script>
-  <script src="js/cloud.js?v=shared1"></script>
-  <script src="js/data.js?v=shared1"></script>
-  <script src="js/storage.js?v=shared1"></script>
-  <script src="js/app.js?v=poster1"></script>
-  <script src="js/match.js?v=shared1"></script>
+  <script src="js/config.js?v=wings2"></script>
+  <script src="js/cloud.js?v=wings2"></script>
+  <script src="js/data.js?v=wings2"></script>
+  <script src="js/storage.js?v=wings2"></script>
+  <script src="js/app.js?v=wings2"></script>
+  <script src="js/match.js?v=wings2"></script>
 </body>
 </html>

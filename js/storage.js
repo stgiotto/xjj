@@ -6,8 +6,16 @@
   const VIEWS_KEY = "xjj_visits_v1";
 
   function visits(){
-    try { return JSON.parse(localStorage.getItem(VIEWS_KEY) || "{}") || {}; }
-    catch { return {}; }
+    const stats = Object.create(null);
+    try {
+      const stored = JSON.parse(localStorage.getItem(VIEWS_KEY) || "{}");
+      if (stored && typeof stored === "object" && !Array.isArray(stored)) {
+        for (const [id, n] of Object.entries(stored)) {
+          if (Number.isSafeInteger(n) && n >= 0) stats[id] = n;
+        }
+      }
+    } catch { /* 無法讀取本機紀錄時從零開始。 */ }
+    return stats;
   }
   async function getActiveMembers(){
     const rows=await global.XjjCatalog.members();
@@ -30,29 +38,18 @@
       ? '連線中斷，請確認網路後重試。' : (e?.message || '讀取失敗，請稍後重試。');
   }
 
-  function getLikes() {
+  function storedList(key) {
     try {
-      return JSON.parse(localStorage.getItem(LIKES_KEY) || "[]");
+      const data = JSON.parse(localStorage.getItem(key) || "[]");
+      return Array.isArray(data) ? data : [];
     } catch {
       return [];
     }
   }
 
-  function getPasses() {
-    try {
-      return JSON.parse(localStorage.getItem(PASSES_KEY) || "[]");
-    } catch {
-      return [];
-    }
-  }
-
-  function getMatches() {
-    try {
-      return JSON.parse(localStorage.getItem(MATCHES_KEY) || "[]");
-    } catch {
-      return [];
-    }
-  }
+  const getLikes = () => storedList(LIKES_KEY).filter(id => typeof id === "string");
+  const getPasses = () => storedList(PASSES_KEY).filter(id => typeof id === "string");
+  const getMatches = () => storedList(MATCHES_KEY).filter(item => typeof item?.id === "string");
 
   function likeMember(id) {
     const likes = getLikes();
