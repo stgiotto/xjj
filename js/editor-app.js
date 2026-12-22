@@ -45,7 +45,7 @@ window.XinXianUI = (() => {
       ctx.fillStyle = "#fff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      return canvas.toDataURL("image/jpeg", 0.76);
+      return window.compactPhoto(canvas);
     } finally {
       URL.revokeObjectURL(uri);
     }

@@ -237,6 +237,7 @@
   async function refresh(message = "") {
     try {
       members = await store.getMembers();
+      window.updateCapacity();
       render();
       access.hidden = true;
       catalog.hidden = false;
