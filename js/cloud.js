@@ -39,7 +39,7 @@
     try {
       const res = await fetch(api + '/api/' + path, {
         cache:'no-store', credentials:'omit', signal:controller.signal, redirect:'error',
-        referrerPolicy:'no-referrer'
+        mode:'cors', referrerPolicy:'no-referrer'
       });
       if (!res.ok) throw new Error('暫時無法讀取會員清單，請稍後重試。');
       return await res.json();

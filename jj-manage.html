@@ -1,21 +1,122 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'" />
-  <meta name="referrer" content="no-referrer" />
-  <script src="js/page-context.js?v=wings2"></script>
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https://suiiisnmtgepbrtzxpxv.supabase.co/functions/v1/xjj/media/; connect-src https://suiiisnmtgepbrtzxpxv.supabase.co/functions/v1/xjj/; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+  <script src="js/page-context.js?v=sb1"></script>
+  <meta charset="UTF-8">
   <meta name="robots" content="noindex,nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
   <title>小姐姐外送茶｜會員後台</title>
-  <script src="js/manage-redirect.js?v=wings2"></script>
-  <link rel="stylesheet" href="css/styles.css?v=wings2">
+  <link rel="stylesheet" href="css/editor.css?v=sb1">
 </head>
-<body class="admin-page">
-  <main class="container page-header">
-    <h1>小姐姐外送茶｜會員後台</h1>
-    <p>請開啟 JavaScript，透過收到的完整後台連結編輯會員、照片及評價。</p>
-    <a class="btn btn-primary" href="index.html">回到前台</a>
+<body>
+  <header class="masthead">
+    <div class="container">
+      <strong class="brand"><span aria-hidden="true">小</span>小姐姐外送茶</strong>
+      <nav aria-label="後台選單">
+        <a href="https://stgiotto.github.io/xjj/" target="_blank" rel="noopener noreferrer">查看前台</a>
+      </nav>
+    </div>
+  </header>
+  <section class="access" id="access" aria-live="polite" aria-labelledby="access-title">
+    <span class="link-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M10 13a5 5 0 0 0 7.54.52l3-3a5 5 0 0 0-7.08-7.08l-1.72 1.72M14 11a5 5 0 0 0-7.54-.52l-3 3a5 5 0 0 0 7.08 7.08l1.72-1.72"/>
+      </svg>
+    </span>
+    <h1 id="access-title">會員後台</h1>
+    <p id="access-help">正在開啟後台…</p>
+    <noscript>請開啟 JavaScript 以使用後台。</noscript>
+    <button id="btn-retry" type="button" class="primary" hidden>重新載入</button>
+    <a href="https://stgiotto.github.io/xjj/" rel="noreferrer">回到前台</a>
+  </section>
+  <main class="container" hidden>
+    <h1>會員管理</h1>
+    <p id="admin-cloud-note">儲存後，所有訪客都能看到已啟用會員的資料、照片與評價。停用即可隱藏整份檔案。</p>
+    <div class="link-tools">
+      <button id="btn-copy" type="button">複製後台連結</button>
+      <small>任何拿到完整連結的人都能編輯及刪除資料，請只分享給信任的人。</small>
+    </div>
+    <div class="admin-toolbar">
+      <input type="search" id="admin-search" aria-label="搜尋會員" placeholder="搜尋姓名、城市或介紹">
+      <button type="button" id="btn-reload">重新載入</button>
+      <button type="button" class="primary" id="btn-add" disabled>＋ 新增會員</button>
+    </div>
+    <div class="summary">
+      <span id="count"></span><span class="notice" role="status" aria-live="polite"></span>
+    </div>
+    <div class="table-wrap">
+      <table aria-label="會員列表">
+        <thead>
+          <tr><th>會員</th><th>年齡</th><th>城市</th><th>狀態</th><th>操作</th></tr>
+        </thead>
+        <tbody id="admin-tbody"><tr><td class="empty" colspan="5">正在載入會員…</td></tr></tbody>
+      </table>
+    </div>
   </main>
+
+  <dialog id="edit-modal" aria-labelledby="edit-title">
+    <header>
+      <h2 id="edit-title">編輯會員</h2>
+      <button type="button" class="modal-close" aria-label="關閉">✕</button>
+    </header>
+    <form id="edit-form">
+      <input type="hidden" id="e-id">
+      <div class="form-row">
+        <label>姓名<input id="e-name" required maxlength="20" autocomplete="off"></label>
+        <label>年齡（18+）<input type="number" id="e-age" min="18" max="80" required></label>
+        <label>城市<select id="e-city" required><option value="">請選擇</option></select></label>
+      </div>
+      <section>
+        <label for="e-photo">會員照片 <small>最多 6 張，第一張為封面</small></label>
+        <div id="e-photo-grid" class="photo-grid"></div>
+        <div class="photo-actions">
+          <input type="file" id="e-photo" accept="image/jpeg,image/png,image/webp" multiple>
+          <button type="button" id="e-photo-clear">清空照片</button>
+        </div>
+      </section>
+      <label>介紹文字 <small><span id="e-bio-count">0</span> / 800</small>
+        <textarea id="e-bio" rows="5" maxlength="800" required></textarea>
+      </label>
+      <p id="edit-visibility"></p>
+      <p class="notice" role="status" aria-live="polite"></p>
+      <div class="actions">
+        <button type="button" class="cancel">取消</button>
+        <button type="submit" class="primary">儲存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="review-modal" aria-labelledby="review-title">
+    <header>
+      <h2 id="review-title">評價管理</h2>
+      <button type="button" class="modal-close" aria-label="關閉">✕</button>
+    </header>
+    <p id="review-subtitle"></p>
+    <div id="review-list"></div>
+    <form id="review-form">
+      <input type="hidden" id="r-member-id">
+      <label>評價內容<textarea id="r-text" rows="3" maxlength="400" required></textarea></label>
+      <section>
+        <label for="r-photo">評價圖片 <small>最多 4 張</small></label>
+        <div id="r-photo-grid" class="photo-grid"></div>
+        <div class="photo-actions">
+          <input type="file" id="r-photo" accept="image/jpeg,image/png,image/webp" multiple>
+          <button type="button" id="r-photo-clear">清空圖片</button>
+        </div>
+      </section>
+      <p class="notice" role="status" aria-live="polite"></p>
+      <div class="actions">
+        <button type="button" class="cancel">關閉</button>
+        <button type="submit" class="primary">新增評價</button>
+      </div>
+    </form>
+  </dialog>
+  <footer class="container">© 2026 小姐姐外送茶。請僅發布獲授權的成年人資料，禁止用於非法或有償性服務。</footer>
+  <script src="js/config.js?v=sb1"></script><script src="js/data.js?v=sb1"></script>
+  <script src="js/editor-storage.js?v=sb1"></script>
+  <script src="js/editor-app.js?v=sb1"></script>
+  <script src="js/editor-admin.js?v=sb1"></script>
 </body>
 </html>

@@ -19,3 +19,4 @@ window.XINXIAN_REGIONS = {
     blurb: "台南與高雄在列，陽光、人情味足，適合想找真誠又熱情的對象。"
   }
 };
+window.XINXIAN_CITIES = Object.values(window.XINXIAN_REGIONS).flatMap(region => region.cities);
